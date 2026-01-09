@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cuestionario de Cronotipo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- jsPDF para exportar a PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #2c3e50;
+      --accent: #3498db;
+      --accent-hover: #2980b9;
+      --muted: #6b7d8e;
+      --card: #f7f9fc;
+      --alondra: #f1c40f;
+      --colibri: #2ecc71;
+      --buho: #34495e;
+    }
+    .dark {
+      --bg: #111317;
+      --fg: #e8edf2;
+      --accent: #3da7ff;
+      --accent-hover: #1c8fe6;
+      --muted: #a7b3c2;
+      --card: #1a1f26;
+      --alondra: #f5c242;
+      --colibri: #3bd47f;
+      --buho: #4b5a6b;
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 24px;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+    }
+    h1 { color: var(--fg); margin-bottom: 8px; }
+    .subtitle { color: var(--muted); margin-bottom: 20px; }
+    .container { max-width: 760px; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    fieldset { border: none; padding: 0; margin: 0; }
+    legend { font-weight: 600; margin-bottom: 8px; }
+
+    .question { margin-bottom: 16px; }
+    .option {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .option input { margin-right: 8px; }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    button {
+      padding: 10px 16px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { background: var(--accent-hover); }
+
+    .secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 2px solid var(--accent);
+    }
+    .secondary:hover { background: var(--accent); color: white; }
+
+    #resultado { margin-top: 18px; font-size: 1.05em; font-weight: 600; }
+    #detalles { color: var(--muted); margin-top: 6px; }
+
+    #grafico-wrap {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #grafico { max-width: 560px; height: 320px; }
+
+    .toggle-row {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    }
+
+    input[type="radio"]:focus + span,
+    button:focus {
+      outline: 3px solid rgba(53,152,219,0.4);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 600px) {
+      body { margin: 16px; }
+      #grafico { height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🕒 Cuestionario de Cronotipo</h1>
+    <p class="subtitle">Identifica si tu tendencia natural es matutina (Alondra), intermedia (Colibrí) o vespertina (Búho).</p>
+
+    <div class="toggle-row">
+      <label>
+        <input type="checkbox" id="darkToggle" aria-label="Alternar modo oscuro">
+        <span>Modo oscuro</span>
+      </label>
+      <label>
+        <input type="checkbox" id="persistToggle" aria-label="Guardar respuestas en el dispositivo">
+        <span>Guardar mis respuestas</span>
+      </label>
+    </div>
+
+    <form id="quizForm" class="card" aria-describedby="ayuda">
+      <p id="ayuda" class="subtitle">Elige la opción que mejor describe tu preferencia habitual.</p>
+
+      <fieldset class="question">
+        <legend>1. ¿A qué hora te resulta más fácil levantarte sin alarma?</legend>
+        <label class="option">
+          <input type="radio" name="q1" value="a"><span>Antes de las 7:00 am</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q1" value="b"><span>Entre 7:00 y 9:00 am</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q1" value="c"><span>Después de las 9:00 am</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="question">
+        <legend>2. ¿En qué momento del día sientes mayor energía y concentración?</legend>
+        <label class="option">
+          <input type="radio" name="q2" value="a"><span>Muy temprano en la mañana</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q2" value="b"><span>A lo largo del día</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q2" value="c"><span>En la tarde-noche</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="question">
+        <legend>3. ¿Qué hora prefieres para realizar actividades físicas o deportivas?</legend>
+        <label class="option">
+          <input type="radio" name="q3" value="a"><span>Al amanecer o mañana</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q3" value="b"><span>Mediodía o tarde</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q3" value="c"><span>En la noche</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="question">
+        <legend>4. ¿Cómo te sientes al trabajar o estudiar por la noche (después de las 9:00 pm)?</legend>
+        <label class="option">
+          <input type="radio" name="q4" value="a"><span>Cansado, poca productividad</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q4" value="b"><span>Neutral</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q4" value="c"><span>Activo y concentrado</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="question">
+        <legend>5. ¿Qué hora prefieres para acostarte de manera natural?</legend>
+        <label class="option">
+          <input type="radio" name="q5" value="a"><span>Antes de las 10:30 pm</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q5" value="b"><span>Entre 10:30 pm y 12:00 am</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="q5" value="c"><span>Después de la medianoche</span>
+        </label>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" id="btnCalcular">Ver resultado</button>
+        <button type="button" class="secondary" id="btnReiniciar">Reiniciar</button>
+        <button type="button" class="secondary" id="btnPDF">Descargar PDF</button>
+      </div>
+      <div id="resultado" aria-live="polite"></div>
+      <div id="detalles"></div>
+    </form>
+
+    <div id="grafico-wrap" class="card" aria-label="Visualización de distribución por cronotipo">
+      <strong>Distribución de respuestas</strong>
+      <canvas id="grafico"></canvas>
+    </div>
+  </div>
+
+  <script>
+    let chart;
+
+    const darkToggle = document.getElementById('darkToggle');
+    const persistToggle = document.getElementById('persistToggle');
+    const form = document.getElementById('quizForm');
+    const resultadoEl = document.getElementById('resultado');
+    const detallesEl = document.getElementById('detalles');
+
+    (function initTheme() {
+      const savedTheme = localStorage.getItem('cronotipo_theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark');
+        darkToggle.checked = true;
+      }
+      darkToggle.addEventListener('change', () => {
+        document.body.classList.toggle('dark', darkToggle.checked);
+        localStorage.setItem('cronotipo_theme', darkToggle.checked ? 'dark' : 'light');
+      });
+    })();
+
+    (function initPersistence() {
+      const preferPersist = localStorage.getItem('cronotipo_persist') === 'true';
+      persistToggle.checked = preferPersist;
+
+      if (preferPersist) {
+        const saved = JSON.parse(localStorage.getItem('cronotipo_answers') || '{}');
+        for (let i = 1; i <= 5; i++) {
+          const val = saved['q' + i];
+          if (val) {
+            const input = form.querySelector(`input[name="q${i}"][value="${val}"]`);
+            if (input) input.checked = true;
+          }
+        }
+      }
+
+      persistToggle.addEventListener('change', () => {
+        localStorage.setItem('cronotipo_persist', persistToggle.checked);
+        if (!persistToggle.checked) localStorage.removeItem('cronotipo_answers');
+      });
+
+      form.addEventListener('change', () => {
+        if (!persistToggle.checked) return;
+        const payload = {};
+        for (let i = 1; i <= 5; i++) {
+          const checked = form.querySelector(`input[name="q${i}"]:checked`);
+          if (checked) payload['q' + i] = checked.value;
+        }
+        localStorage.setItem('cronotipo_answers', JSON.stringify(payload));
+      });
+    })();
+
+    function validarRespuestas() {
+      const faltantes = [];
+      for (let i = 1; i <= 5; i++) {
+        const checked = form.querySelector(`input[name="q${i}"]:checked`);
+        if (!checked) faltantes.push(i);
+      }
+      return faltantes;
+    }
+
+    function calcularResultado() {
+      const faltantes = validarRespuestas();
+      if (faltantes.length) {
+        resultadoEl.textContent = `Por favor responde todas las preguntas (faltan: ${faltantes.join(', ')}).`;
+        detallesEl.textContent = '';
+        actualizarGrafico({a:0, b:0, c:0}, 0);
+        return;
+      }
+
+      const conteo = { a: 0, b: 0, c: 0 };
+      for (let i = 1; i <= 5; i++) {
+        const val = form.querySelector(`input[name="q${i}"]:checked`).value;
+        conteo[val]++;
+      }
+      const total = conteo.a + conteo.b + conteo.c;
+      const pct = {
+        a: Math.round((conteo.a / total) * 100),
+        b: Math.round((conteo.b / total) * 100),
+        c: Math.round((conteo.c / total) * 100),
+      };
+
+      let resumen = '';
+      let extra = '';
+      if (conteo.a > conteo.b && conteo.a > conteo.c) {
+        resumen = '🌅 Cronotipo: Alondra (matutino). Energía en la mañana, duerme temprano.';
+        extra = 'Sugerencias: prioriza tareas cognitivas clave temprano; cena ligera y evita pantallas cerca de la hora de dormir.';
+      } else if (conteo.b > conteo.a && conteo.b > conteo.c) {
+        resumen = '🌞 Cronotipo: Colibrí (intermedio). Flexible, energía repartida durante el día.';
+        extra = 'Sugerencias: estructura bloques de foco en mid-morning y mid-afternoon; mantiene hábitos de sueño constantes.';
+      } else if (conteo.c > conteo.a && conteo.c > conteo.b) {
+        resumen = '🌙 Cronotipo: Búho (vespertino). Energía en la tarde-noche, duerme tarde.';
+        extra = 'Sugerencias: programa foco profundo en la tarde; usa luz brillante por la mañana para adelantar el reloj biológico si lo deseas.';
+      } else {
+        resumen = '⚖️ Cronotipo mixto. Tus hábitos combinan características de varios cronotipos.';
+        extra = 'Sugerencias: prueba rutinas de constancia horaria y bloquea tus picos personales de energía.';
+      }
+
+      resultadoEl.textContent = resumen;
+      detallesEl.textContent = `Distribución — Alondra: ${conteo.a} (${pct.a}%), Colibrí: ${conteo.b} (${pct.b}%), Búho: ${conteo.c} (${pct.c}%).`;
+
+      // Guarda los últimos resultados para el PDF
+      window.__cronotipo_cache = { conteo, pct, total, resumen, extra };
+
+      actualizarGrafico(conteo, total);
+    }
+
+    function actualizarGrafico(conteo, total) {
+      const ctx = document.getElementById('grafico').getContext('2d');
+      const labels = ['Alondra', 'Colibrí', 'Búho'];
+      const data = [conteo.a, conteo.b, conteo.c];
+      const colors = ['#f1c40f', '#2ecc71', '#34495e'];
+
+      const title = total > 0 ? 'Respuestas por cronotipo' : 'Sin datos aún';
+      const percent = total > 0 ? data.map(x => Math.round((x/total) * 100)) : [0,0,0];
+
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderColor: 'transparent',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'bottom' },
+            title: { display: true, text: title },
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const idx = context.dataIndex;
+                  const label = labels[idx];
+                  const val = data[idx];
+                  const pctLabel = total ? ` (${percent[idx]}%)` : '';
+                  return `${label}: ${val}${pctLabel}`;
+                }
+              }
+            }
+          },
+          cutout: '52%'
+        }
+      });
+    }
+
+    function reiniciar() {
+      form.reset();
+      resultadoEl.textContent = '';
+      detallesEl.textContent = '';
+      actualizarGrafico({a:0, b:0, c:0}, 0);
+      if (persistToggle.checked) localStorage.removeItem('cronotipo_answers');
+      window.__cronotipo_cache = null;
+    }
+
+    // -------- Descarga a PDF --------
+    async function descargarPDF() {
+      if (!window.__cronotipo_cache) {
+        calcularResultado();
+        if (!window.__cronotipo_cache) {
+          alert('Por favor, completa el cuestionario y pulsa "Ver resultado" antes de descargar el PDF.');
+          return;
+        }
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const margin = 48;
+      let y = margin;
+
+      const { conteo, pct, total, resumen, extra } = window.__cronotipo_cache;
+
+      doc.setFont('Helvetica', 'bold');
+      doc.setFontSize(18);
+      doc.text('Cuestionario de Cronotipo', margin, y);
+      y += 26;
+
+      doc.setFont('Helvetica', 'normal');
+      doc.setFontSize(10);
+      const fecha = new Date();
+      doc.text(`Generado: ${fecha.toLocaleString()}`, margin, y);
+      y += 20;
+
+      doc.setFontSize(12);
+      doc.setFont('Helvetica', 'bold');
+      doc.text('Resultado:', margin, y);
+      y += 16;
+      doc.setFont('Helvetica', 'normal');
+      const resumenLines = doc.splitTextToSize(resumen, doc.internal.pageSize.getWidth() - margin * 2);
+      doc.text(resumenLines, margin, y);
+      y += (resumenLines.length * 14) + 6;
+
+      doc.setFont('Helvetica', 'bold');
+      doc.text('Sugerencias:', margin, y);
+      y += 16;
+      doc.setFont('Helvetica', 'normal');
+      const extraLines = doc.splitTextToSize(extra, doc.internal.pageSize.getWidth() - margin * 2);
+      doc.text(extraLines, margin, y);
+      y += (extraLines.length * 14) + 20;
+
+      doc.setFont('Helvetica', 'bold');
+      doc.text('Distribución de respuestas', margin, y);
+      y += 16;
+      doc.setFont('Helvetica', 'normal');
+      doc.text(`Total: ${total}`, margin, y);
+      y += 14;
+
+      const filas = [
+        { label: 'Alondra', c: conteo.a, p: pct.a },
+        { label: 'Colibrí', c: conteo.b, p: pct.b },
+        { label: 'Búho', c: conteo.c, p: pct.c }
+      ];
+      filas.forEach(row => {
+        doc.text(`${row.label}: ${row.c} (${row.p}%)`, margin, y);
+        y += 14;
+      });
+
+      y += 20;
+
+      const canvas = document.getElementById('grafico');
+      const dataURL = canvas.toDataURL('image/png', 1.0);
+
+      const imgWidth = doc.internal.pageSize.getWidth() - margin * 2;
+      const imgHeight = (canvas.height / canvas.width) * imgWidth;
+
+      if (y + imgHeight + margin > doc.internal.pageSize.getHeight()) {
+        doc.addPage();
+        y = margin;
+      }
+
+      doc.setFont('Helvetica', 'bold');
+      doc.text('Gráfico de distribución', margin, y);
+      y += 14;
+      doc.addImage(dataURL, 'PNG', margin, y, imgWidth, imgHeight);
+      y += imgHeight + 10;
+
+      doc.setFont('Helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text('Notas: Este cuestionario es divulgativo. Para evaluación estandarizada, use MEQ/MCTQ.', margin, doc.internal.pageSize.getHeight() - margin);
+
+      doc.save('cronotipo_resultados.pdf');
+    }
+
+    document.getElementById('btnCalcular').addEventListener('click', calcularResultado);
+    document.getElementById('btnReiniciar').addEventListener('click', reiniciar);
+    document.getElementById('btnPDF').addEventListener('click', descargarPDF);
+
+    actualizarGrafico({a:0, b:0, c:0}, 0);
+  </script>
+</body>
+</html>
